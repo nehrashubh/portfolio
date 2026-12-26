@@ -25,7 +25,7 @@ export const PROJECTS: readonly Project[] = [
     role: 'Full-stack, solo',
     stack: ['Next.js 15', 'TypeScript', 'Supabase', 'PostgreSQL'],
     description:
-      "Replaced a 20+ person sales team's spreadsheets: an average 5.5 hours a week back each, full adoption in 60 days, row-level security for three roles.",
+      "Replaced a 20+ person sales team's spreadsheets: an average 5 hours a week back each, full adoption in 60 days, row-level security for three roles.",
     url: '#work/faith',
     linkLabel: 'On the journey',
   },
@@ -36,7 +36,7 @@ export const PROJECTS: readonly Project[] = [
     role: 'Team, HackTheBox CTF',
     stack: ['Web', 'Reversing', 'HackTheBox'],
     description:
-      'My first CTF: 571st of 6,744 teams, top 9%. I solved two web challenges, a session hijack in Gatery and stored XSS past a CSP in Massagold.',
+      'My first CTF: 571st of 6,744 teams, top 9%. I solved two web challenges, a forged-cookie auth bypass in Gatery and stored XSS past a CSP in Massagold.',
     url: '#writeups/massagold',
     linkLabel: 'Read the writeups',
   },
@@ -58,7 +58,7 @@ export const PROJECTS: readonly Project[] = [
     role: 'Backend, research',
     stack: ['Flask', 'PostgreSQL', 'RBAC', 'Hardening'],
     description:
-      'A gamified SQL platform for 300+ students. As its only security developer I hardened 60+ endpoints and swapped hard-coded role checks for RBAC decorators.',
+      'A gamified SQL platform for 300+ students. As its only security developer I hardened 50+ endpoints and swapped hard-coded role checks for RBAC decorators.',
     url: '#work/dbworkout',
     linkLabel: 'On the journey',
   },
@@ -67,9 +67,9 @@ export const PROJECTS: readonly Project[] = [
     title: 'CancerScan',
     date: '2025',
     role: 'Team, FusionHacks 2',
-    stack: ['Python', 'TensorFlow', 'OpenCV', 'ResNet-50'],
+    stack: ['Python', 'Roboflow', 'ResNet-50'],
     description:
-      'A CNN for brain-MRI tumour detection: ResNet-50 transfer learning, tuned to 92% validation accuracy. A hospital in Greater Noida asked about deploying it.',
+      'A CNN for brain-MRI tumour detection: ResNet-50 on Roboflow, tuned to 92% validation accuracy. A hospital in India asked about deploying it.',
     url: 'https://github.com/nehrashubh/Cancer-Scan',
     linkLabel: 'View on GitHub',
   },

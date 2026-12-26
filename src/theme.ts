@@ -84,12 +84,12 @@ export const COPY = {
   name: 'Shubhankar Nehra',
   hook: 'I find the way in — before someone worse does.',
   /** The facts a recruiter needs in the first twenty seconds, under the hook. */
-  summary: 'Computer science at Virginia Tech, class of 2028 · minor in cybersecurity',
+  summary: 'Computer science at Virginia Tech, class of 2028 · minors in cybersecurity and AI',
   // From the software résumé, the one the site follows while the major is the
   // whole of computer science. Switch this back toward security when the
   // security résumé takes over.
   about:
-    'I study computer science at Virginia Tech, with a minor in cybersecurity. ' +
+    'I study computer science at Virginia Tech, with minors in cybersecurity and AI. ' +
     'This summer I built a CRM for a sales team of 20+, and before that I did ' +
     'backend work on two research projects. Security runs through ' +
     "most of it, and I'm working toward my CPTS. I build things and I break " +
