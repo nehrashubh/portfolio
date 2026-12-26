@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { parseBlocks, type Inline } from '../lib/markdown'
+import { assetUrl } from '../data/writeups'
 
 function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const [copied, setCopied] = useState(false)
@@ -128,6 +129,13 @@ export default function Markdown({ markdown, onGlossHover, onOpenWriteup }: Prop
             )
           case 'code':
             return <CodeBlock key={i} code={b.code} lang={b.lang} />
+          case 'image':
+            return (
+              <figure key={i} className="md__figure">
+                <img src={assetUrl(b.src)} alt={b.alt} loading="lazy" />
+                {b.alt && <figcaption>{b.alt}</figcaption>}
+              </figure>
+            )
         }
       })}
     </div>

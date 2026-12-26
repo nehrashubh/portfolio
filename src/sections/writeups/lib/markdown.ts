@@ -17,6 +17,10 @@ export type Block =
   | { type: 'paragraph'; inline: Inline[] }
   | { type: 'list'; items: Inline[][] }
   | { type: 'code'; lang: string; code: string }
+  | { type: 'image'; src: string; alt: string }
+
+// An image on its own line: ![alt](src). The sync emits one per embed.
+const IMAGE_LINE_RE = /^!\[([^\]]*)\]\(([^)]+)\)$/
 
 const LINK_RE = /\[([^\]]+)\]\((glossary|writeup):([^)]+)\)|\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g
 
@@ -66,6 +70,13 @@ export function parseBlocks(md: string): Block[] {
       blocks.push({ type: 'code', lang, code: body.join('\n') })
       continue
     }
+    // image on its own line
+    const img = line.trim().match(IMAGE_LINE_RE)
+    if (img) {
+      blocks.push({ type: 'image', alt: img[1].trim(), src: img[2].trim() })
+      i++
+      continue
+    }
     // heading
     if (line.startsWith('## ')) {
       blocks.push({ type: 'heading', text: line.slice(3).trim() })
@@ -104,6 +115,7 @@ export function parseBlocks(md: string): Block[] {
       !lines[i].startsWith('## ') &&
       !lines[i].startsWith('```') &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
+      !IMAGE_LINE_RE.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('-->')
     ) {
       para.push(lines[i].trim())

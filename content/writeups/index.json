@@ -1,10 +1,10 @@
 {
-  "generated": "2026-09-01T21:45:35.535Z",
+  "generated": "2026-12-26T08:54:39.173Z",
   "counts": {
     "writeups": 5,
-    "openable": 4,
-    "inProgress": 1,
-    "glossaryTerms": 4
+    "openable": 5,
+    "inProgress": 0,
+    "glossaryTerms": 7
   },
   "categories": [
     {
@@ -48,23 +48,50 @@
       "slug": "nibbles",
       "title": "Nibbles",
       "path": "writeups/nibbles.md",
-      "date": "2026-09-01",
+      "date": "2026-12-24",
       "source": "htb",
       "category": "privilege escalation",
       "categorySlug": "privesc",
       "categoryLabel": "Privilege Escalation",
       "color": "#A0559F",
       "difficulty": "easy",
-      "status": "in-progress",
+      "status": "complete",
       "tags": [
         "web"
       ],
-      "sprite": "writable_book",
-      "openable": false,
-      "wordCount": 0,
-      "sections": [],
-      "links": [],
-      "excerpt": null
+      "sprite": "written_book",
+      "openable": true,
+      "wordCount": 579,
+      "sections": [
+        "Target",
+        "Recon",
+        "Privilege Escalation",
+        "Metasploit",
+        "Lessons Learned"
+      ],
+      "links": [
+        {
+          "type": "glossary",
+          "slug": "ssh",
+          "label": "SSH"
+        },
+        {
+          "type": "glossary",
+          "slug": "gobuster",
+          "label": "gobuster"
+        },
+        {
+          "type": "glossary",
+          "slug": "reverse-shell",
+          "label": "reverse shell"
+        },
+        {
+          "type": "glossary",
+          "slug": "netcat",
+          "label": "netcat"
+        }
+      ],
+      "excerpt": "An easy box: an authenticated file upload in Nibbleblog (CVE-2015-6967) gets a user shell, and a writable root-owned sudo script gets root."
     },
     {
       "slug": "massagold",
@@ -176,7 +203,7 @@
       ],
       "sprite": "written_book",
       "openable": true,
-      "wordCount": 135,
+      "wordCount": 137,
       "sections": [
         "Target",
         "Recon",
@@ -197,6 +224,16 @@
         },
         {
           "type": "glossary",
+          "slug": "searchsploit",
+          "label": "searchsploit"
+        },
+        {
+          "type": "glossary",
+          "slug": "searchsploit",
+          "label": "searchsploit"
+        },
+        {
+          "type": "glossary",
           "slug": "msfconsole",
           "label": "msfconsole"
         }
@@ -213,6 +250,21 @@
     "msfconsole": {
       "term": "msfconsole",
       "definition": "Launches the metasploit framework",
+      "category": "exploitation"
+    },
+    "netcat": {
+      "term": "netcat",
+      "definition": "Reads and writes data across TCP/UDP connections — the \"swiss army knife\" of networking.",
+      "category": "protocol"
+    },
+    "reverse-shell": {
+      "term": "reverse shell",
+      "definition": "A shell where the target connects back to you, running commands as whatever user owns the process.",
+      "category": "exploitation"
+    },
+    "searchsploit": {
+      "term": "searchsploit",
+      "definition": "search an exploit by name and/ or version within the terminal itself.",
       "category": "exploitation"
     },
     "ssh": {

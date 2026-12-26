@@ -59,6 +59,14 @@ describe('parseBlocks', () => {
     expect(firstList.items[0][0]).toEqual({ kind: 'link', label: 'whatweb', scheme: 'glossary', target: 'whatweb' })
   })
 
+  it('parses an image on its own line, splitting adjacent images and nearby prose', () => {
+    const md = ['intro text', '![a caption](images/nibbles/one.png)', '![](images/nibbles/two.png)', 'after'].join('\n')
+    const blocks = parseBlocks(md)
+    expect(blocks.map((b) => b.type)).toEqual(['paragraph', 'image', 'image', 'paragraph'])
+    expect(blocks[1]).toEqual({ type: 'image', alt: 'a caption', src: 'images/nibbles/one.png' })
+    expect(blocks[2]).toEqual({ type: 'image', alt: '', src: 'images/nibbles/two.png' })
+  })
+
   it('keeps an empty code fence as an empty code block', () => {
     const blocks = parseBlocks('```bash\n```')
     expect(blocks).toEqual([{ type: 'code', lang: 'bash', code: '' }])

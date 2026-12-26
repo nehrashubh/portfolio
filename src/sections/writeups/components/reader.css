@@ -117,17 +117,12 @@
 
 /* --- markdown body --- */
 .reader__body {
-  font-size: 1.02rem;
+  font-size: 1.1rem;
   line-height: 1.7;
 }
-/* Keep prose to a comfortable measure on the wide panel; let code use the full width. */
-.md h3,
-.md p,
-.md ul,
-.md__label,
-.md__result {
-  max-width: 76ch;
-}
+/* Prose runs the full width of the panel — the old 76ch cap left half the
+   panel empty on the right while text wrapped early. Code and figures already
+   span the whole column. */
 .md h3 {
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -147,6 +142,25 @@
 }
 .md li {
   margin: 0.35rem 0;
+}
+.md__figure {
+  margin: 1.4rem 0;
+}
+.md__figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  background: rgba(0, 0, 0, 0.25);
+}
+.md__figure figcaption {
+  margin-top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: rgba(243, 236, 228, 0.5);
 }
 .md code {
   font-family: var(--font-mono);

